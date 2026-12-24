@@ -1,4 +1,4 @@
-import { Characteristic, CharacteristicValue, HAPStatus, Service, type HAP } from 'homebridge';
+import type { Characteristic, CharacteristicValue, HAP, HAPStatus, Service } from 'homebridge';
 import type { Device } from '../device/index.js';
 import { IgnorableError } from '../errors.js';
 import { race } from '../lib/tools.js';
@@ -44,7 +44,7 @@ export abstract class ServiceWrapper {
     this.service.updateCharacteristic(characteristic, value);
   }
 
-  protected throwStatusError(status: HAPStatus = HAPStatus.SERVICE_COMMUNICATION_FAILURE): never {
+  protected throwStatusError(status: HAPStatus = this.hap.HAPStatus.SERVICE_COMMUNICATION_FAILURE): never {
     throw new this.hap.HapStatusError(status);
   }
 
