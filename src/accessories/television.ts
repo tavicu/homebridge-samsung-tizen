@@ -1,4 +1,4 @@
-import { Categories, PlatformAccessory } from 'homebridge';
+import type { PlatformAccessory } from 'homebridge';
 import { Device } from '../device/index.js';
 import { withInputIdentifiers } from '../lib/identifiers.js';
 import { SamsungPlatform } from '../platform.js';
@@ -22,7 +22,7 @@ export class TelevisionAccessory {
     public device: Device,
     public platform: SamsungPlatform,
   ) {
-    this.platformAccessory = new platform.api.platformAccessory(device.config.name, device.UUID, Categories.TELEVISION);
+    this.platformAccessory = new platform.api.platformAccessory(device.config.name, device.UUID, platform.api.hap.Categories.TELEVISION);
 
     this.createInputs();
     this.createServices();
