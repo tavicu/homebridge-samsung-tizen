@@ -1,5 +1,18 @@
 # Change Log
 
+## 6.3.0
+
+**New**
+
+- **SmartThings personal access token.** A personal access token created before December 30, 2024 can be used again instead of a SmartThings app. Samsung keeps these tokens working for now and will retire them at a date it has not announced yet. Add it to `config.json` as `apiKey`, on the platform, next to `devices`. An `api_key` from version 5 that is already there keeps working. One set on a TV has to be moved to the platform and renamed to `apiKey`. See the [SmartThings guide](https://tavicu.github.io/homebridge-samsung-tizen/smartthings/#personal-access-token).
+- **`Frame.Enable` option.** Some TVs that are not a Frame also have Art Mode, such as the S95H, but they do not report it. Add `Frame.Enable` to the TV's `options` in `config.json` to treat it as a Frame. The option is not shown in the plugin settings. See [Frame TVs](https://tavicu.github.io/homebridge-samsung-tizen/configuration/frame-tvs.html).
+
+**Fixed**
+
+- The plugin failed to load when Homebridge was installed in a different folder than the plugin.
+- Homebridge 2.6 wrote a warning to the log for every switch and volume slider of the plugin.
+- Dependencies were updated to their latest compatible versions.
+
 ## 6.2.0
 
 **Improved**
