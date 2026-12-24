@@ -12,7 +12,7 @@ Samsung TVs do not allow WebSocket connections across subnets or VLANs. The TV h
 
 `inputs`, `switches` and `keys` can be set once on the platform, and every TV gets them. Inputs and switches set on a TV are added on top of the platform ones. A key set on a TV replaces the same key from the platform.
 
-`clientId` and `clientSecret` belong on the platform. `deviceId` belongs on each TV. See [SmartThings integration](/smartthings/index.md).
+`clientId` and `clientSecret`, or `apiKey`, belong on the platform. `deviceId` belongs on each TV. See [SmartThings integration](/smartthings/index.md).
 
 ### Basic configuration
 

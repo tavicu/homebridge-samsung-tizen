@@ -12,9 +12,11 @@ SmartThings is not local. Homebridge sends those requests to the SmartThings API
 From December 15, 2026, Samsung requires a paid SmartThings API plan for every request to the SmartThings API. Without one, SmartThings answers `402 Payment Required` and the SmartThings features stop working. Everything else in the plugin keeps working on your local network.
 
 For personal use, the plan is the Developer Plan ($4.99 a month in the US). It is not available in every country yet. See [SmartThings API plans](https://developer.smartthings.com/smartthingsapi) for the price and where you can subscribe.
+
+If you have a personal access token created before December 30, 2024, you can use it instead for now. See [Personal access token](#personal-access-token).
 :::
 
-Personal access tokens (`api_key` in version 5) are no longer accepted. You create your own SmartThings app once, enter its client ID and client secret in the plugin settings, and authorize it. After that the plugin refreshes the access token on its own.
+You create your own SmartThings app once, enter its client ID and client secret in the plugin settings, and authorize it. After that the plugin refreshes the access token on its own.
 
 The setup has three parts:
 
@@ -146,6 +148,41 @@ If the TV is not in the list, choose **Other** and paste the ID. You can find it
 
 Once the TV has a device ID, the settings screen also loads its input sources, picture modes and sound modes when you add an input or a switch from that TV. See [SmartThings features](/smartthings/features.md#in-the-settings-screen).
 
+## Personal access token
+
+Personal access tokens are the way version 5 connected to SmartThings (`api_key`). If you still have one that works, you can use it instead of creating a SmartThings app.
+
+- **Only tokens created before December 30, 2024 are useful.** Tokens created since then stop working after 24 hours.
+- **It is temporary.** Samsung [will retire the old tokens too](https://community.smartthings.com/t/update-on-long-lived-personal-access-tokens-pats-expiration-delayed-new-features-coming/314618). It has not set a date yet, and says it will announce it in advance.
+- **Paid plan.** When we tested it in December 2026, SmartThings accepted a personal access token without a paid plan. Samsung does not document this, so it can change.
+
+Add the token to `config.json` as `apiKey`, from the `Config` tab in Homebridge UI. It goes on the platform, next to `devices`, and works for every TV:
+
+```json
+{
+  "platform": "SamsungTizen",
+  "apiKey": "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx",
+  "devices": [
+    {
+      "name": "Bedroom TV",
+      "ip": "10.20.30.40",
+      "mac": "A0:B1:C2:D3:E4:F5",
+      "deviceId": "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+    }
+  ]
+}
+```
+
+If SmartThings was connected with the wizard before, choose **Disconnect** on the SmartThings card first. Otherwise the plugin keeps using that authorization. Then restart Homebridge. The log shows:
+
+```bash
+[SmartThings] Using the personal access token (apiKey) from your config.
+```
+
+The SmartThings card shows **Connected**, and you can [pick the TV](#pick-the-tv) as usual. The card cannot tell if the token still works. If SmartThings rejects it, the plugin writes an error in the log and stops using SmartThings until you restart Homebridge.
+
+To change to a SmartThings app later, remove `apiKey` from the config, restart Homebridge, and choose **Connect to SmartThings** on the card.
+
 ## Connection status
 
 The SmartThings card shows the state of the authorization.
@@ -203,6 +240,8 @@ If it keeps failing, check the app you created:
 ### SmartThings returns 401
 
 The token is no longer accepted. The plugin refreshes it and repeats the request once. If the log still shows `[SmartThings] Authorization was rejected`, run the wizard again.
+
+`[SmartThings] The personal access token (apiKey) was rejected` means the token in your config expired or was revoked. It cannot be refreshed. Use another [personal access token](#personal-access-token) that still works, or remove `apiKey` and connect a SmartThings app.
 
 ### SmartThings returns 402
 

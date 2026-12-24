@@ -23,7 +23,7 @@ Version 6 needs:
 At startup the plugin checks your config for settings from version 5. For each one it finds, it writes a warning that says what to change, followed by a link to this page. For example:
 
 ```bash
-[Bedroom TV] SmartThings no longer works with "api_key". Remove it from your config and connect SmartThings again from the plugin settings.
+Your config uses v5 values. They work for now, but will stop working in a future version. Please update your config: rename "api_key" to "apiKey".
 [Bedroom TV] Your config uses v5 values. They work for now, but will stop working in a future version. Please update your config: rename "device_id" to "deviceId"; input "Live TV": change value from "digitalTv" to "dtv".
 [Bedroom TV] These v5 settings are no longer used and can be removed from your config: refresh, timeout.
 How to upgrade your config from v5: https://tavicu.github.io/homebridge-samsung-tizen/extra/upgrading.html
@@ -35,7 +35,14 @@ The plugin never changes `config.json` itself. Old values are converted while Ho
 
 ### SmartThings
 
-The personal access token (`api_key`) is no longer accepted. SmartThings now uses an OAuth app that you create once. Until you go through the new setup, the features that need SmartThings do not work. See [SmartThings integration](/smartthings/index.md).
+SmartThings now uses an OAuth app that you create once. See [SmartThings integration](/smartthings/index.md).
+
+If your personal access token (`api_key`) was created before December 30, 2024, you can keep using it for now:
+
+- **On the platform**, next to `devices`, it keeps working. Rename it to `apiKey`.
+- **On a TV**, where the version 5 settings screen saved it, it is ignored and the log does not mention it. Move it to the platform and rename it to `apiKey`. One token works for every TV in the same SmartThings account.
+
+Do not delete the token before you copy it. Tokens you create now only last 24 hours. See [Personal access token](/smartthings/index.md#personal-access-token).
 
 ### Old values that still work for now
 
@@ -43,6 +50,7 @@ These work in version 6, but will stop working in a future version. Change them 
 
 | Version 5            | Version 6        | Where                                                                    |
 | :------------------- | :--------------- | :----------------------------------------------------------------------- |
+| `api_key`            | `apiKey`         | Platform only. See [Personal access token](/smartthings/index.md#personal-access-token). |
 | `device_id`          | `deviceId`       | Device. See [deviceId](/configuration/device-settings.md#deviceid).      |
 | `"type": "art"`      | `"type": "artmode"` | Inputs. See [Frame TVs](/configuration/frame-tvs.md#art-mode-input). |
 | `digitalTv`          | `dtv`            | Inputs and switches with a Digital TV source                             |
@@ -55,7 +63,6 @@ Switches now store the SmartThings mode id, such as `modeMovie`, instead of the 
 
 These keys are ignored if they are still in the config. You can remove them.
 
-- `api_key`, replaced by the [SmartThings integration](/smartthings/index.md)
 - `refresh`, the TV reports power, volume and mute on its own now, and switches are checked on a fixed interval while the TV is on
 - `delay`, `timeout` and `wait_time`, these timings are handled internally
 - `method` and `port`, the connection to the TV is detected automatically

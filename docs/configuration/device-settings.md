@@ -17,6 +17,7 @@ Some keys are set on the platform, some on each TV, and some on both.
 | [keys](#keys)                   | Both     | -        | Remote button mapping                     |
 | [clientId](#clientid-and-clientsecret)     | Platform | -        | SmartThings OAuth client ID       |
 | [clientSecret](#clientid-and-clientsecret) | Platform | -        | SmartThings OAuth client secret   |
+| [apiKey](#apikey)               | Platform | -        | SmartThings personal access token         |
 
 ## Platform and device settings
 
@@ -208,5 +209,18 @@ The OAuth client ID and secret of your SmartThings app. They are set on the plat
   "platform": "SamsungTizen",
   "clientId": "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx",
   "clientSecret": "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+}
+```
+
+## apiKey
+
+A SmartThings personal access token, used instead of `clientId` and `clientSecret`. It is set on the platform, once for every TV, and the settings screen does not have a field for it. Only tokens created before December 30, 2024 are useful, because newer ones stop working after 24 hours. See [Personal access token](/smartthings/index.md#personal-access-token).
+
+- Type: `string`
+
+```json
+{
+  "platform": "SamsungTizen",
+  "apiKey": "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
 }
 ```
