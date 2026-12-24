@@ -1,4 +1,4 @@
-import { CharacteristicValue } from 'homebridge';
+import type { CharacteristicValue } from 'homebridge';
 import { TelevisionAccessory } from '../accessories/index.js';
 import { encodeDisplayOrder } from '../lib/identifiers.js';
 import { getRemoteKeysMap } from '../lib/remote.js';

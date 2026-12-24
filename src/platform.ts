@@ -1,4 +1,4 @@
-import { API, APIEvent, IndependentPlatformPlugin, Logging } from 'homebridge';
+import { APIEvent, type API, type IndependentPlatformPlugin, type Logging } from 'homebridge';
 import { Device } from './device/index.js';
 import { migrateConfig } from './lib/migrate.js';
 import { Storage } from './lib/storage.js';

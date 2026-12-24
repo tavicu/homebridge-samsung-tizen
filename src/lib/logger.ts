@@ -1,4 +1,4 @@
-import { Logging, LogLevel } from 'homebridge';
+import type { Logging, LogLevel } from 'homebridge';
 
 const levels = ['info', 'success', 'warn', 'error', 'debug'] as const;
 

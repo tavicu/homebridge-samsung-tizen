@@ -1,4 +1,4 @@
-import { CharacteristicValue } from 'homebridge';
+import type { CharacteristicValue } from 'homebridge';
 import { SwitchAccessory } from '../accessories/index.js';
 import { TvOfflineError } from '../errors.js';
 import { getSwitchOptions } from '../lib/switch.js';

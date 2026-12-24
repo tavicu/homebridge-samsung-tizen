@@ -1,4 +1,4 @@
-import { Logging } from 'homebridge';
+import type { Logging } from 'homebridge';
 
 /**
  * Brings a v5 config to the v6 shape in memory, before anything reads it. config.json is never

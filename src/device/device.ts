@@ -1,6 +1,6 @@
 import { EventEmitter } from 'events';
 import { deepmerge } from 'deepmerge-ts';
-import { Logging } from 'homebridge';
+import type { Logging } from 'homebridge';
 import { FrameAccessory, SwitchAccessory, TelevisionAccessory } from '../accessories/index.js';
 import { Cache } from '../lib/cache.js';
 import { withSwitchIdentifiers } from '../lib/identifiers.js';

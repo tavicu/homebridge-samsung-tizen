@@ -1,4 +1,4 @@
-import { Characteristic } from 'homebridge';
+import type { Characteristic } from 'homebridge';
 import { Device } from '../device/index.js';
 
 const DEFAULTS: Record<string, string> = {

@@ -1,4 +1,4 @@
-import { Characteristic } from 'homebridge';
+import type { Characteristic } from 'homebridge';
 import { TelevisionAccessory } from '../accessories/index.js';
 import { Device } from '../device/index.js';
 import { SamsungPlatform } from '../platform.js';

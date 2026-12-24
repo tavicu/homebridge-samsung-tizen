@@ -1,6 +1,6 @@
 import { promises as fs } from 'fs';
 import path from 'path';
-import { API, Logging } from 'homebridge';
+import type { API, Logging } from 'homebridge';
 import { retry } from './tools.js';
 
 // Entries written by the configuration interface (SmartThings authorization). The copy on disk wins for these.

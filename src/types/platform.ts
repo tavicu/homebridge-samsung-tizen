@@ -1,4 +1,4 @@
-import { PlatformIdentifier, PlatformName } from 'homebridge';
+import type { PlatformIdentifier, PlatformName } from 'homebridge';
 import { DeviceConfig } from './device.js';
 import { InputConfig } from './input.js';
 import { SwitchConfig } from './switch.js';

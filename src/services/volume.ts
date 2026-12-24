@@ -1,4 +1,4 @@
-import { CharacteristicValue } from 'homebridge';
+import type { CharacteristicValue } from 'homebridge';
 import { TelevisionAccessory } from '../accessories/index.js';
 import { debounce } from '../lib/tools.js';
 import { LinkedService } from '../types/index.js';
