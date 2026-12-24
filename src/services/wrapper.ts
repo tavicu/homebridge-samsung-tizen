@@ -36,6 +36,13 @@ export abstract class ServiceWrapper {
 
   public async pollValue(): Promise<void> {}
 
+  // Switch and Lightbulb do not list ConfiguredName, and HAP-NodeJS warns about a characteristic the service does not declare.
+  protected withConfiguredName(service: Service, name: string): Service {
+    service.addOptionalCharacteristic(this.characteristic.ConfiguredName);
+
+    return service.setCharacteristic(this.characteristic.ConfiguredName, name);
+  }
+
   protected handleUpdateValue(characteristic: CharacteristicRef, value: CharacteristicValue): void {
     if (this.service.getCharacteristic(characteristic)?.value === value) {
       return;

@@ -33,7 +33,7 @@ export class FrameService extends ServiceWrapper {
     this.onGet = () => get(this);
     this.onSet = (value) => set(this, value);
 
-    this.service = new this.hap.Service.Switch(switchName, `frame.${kind}`).setCharacteristic(this.characteristic.ConfiguredName, switchName);
+    this.service = this.withConfiguredName(new this.hap.Service.Switch(switchName, `frame.${kind}`), switchName);
     this.service.getCharacteristic(this.characteristic.On).onGet(this.onGet).onSet(this.onSet);
   }
 

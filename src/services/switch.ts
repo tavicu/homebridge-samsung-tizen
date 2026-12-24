@@ -20,7 +20,7 @@ export class SwitchService extends ServiceWrapper {
     const prefixName = this.device.hasOption('Switch.DeviceName.Disable') ? '' : `${this.device.config.name} `;
     const switchName = prefixName + this.accessory.config.name;
 
-    this.service = new this.hap.Service.Switch(switchName, `switch_${this.accessory.config.identifier}`).setCharacteristic(this.characteristic.ConfiguredName, switchName);
+    this.service = this.withConfiguredName(new this.hap.Service.Switch(switchName, `switch_${this.accessory.config.identifier}`), switchName);
 
     this.service.getCharacteristic(this.characteristic.On).onGet(this.getSwitch.bind(this)).onSet(this.setSwitch.bind(this));
   }

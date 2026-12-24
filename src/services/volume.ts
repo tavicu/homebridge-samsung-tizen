@@ -17,7 +17,7 @@ export class VolumeService extends ServiceWrapper {
     const name = `${this.device.config.name} Volume`;
 
     // Brightness is the scene-friendly volume control. On follows mute while the TV is on, and stays off while it is powered off.
-    this.service = new this.hap.Service.Lightbulb(name, 'volume').setCharacteristic(this.characteristic.ConfiguredName, name);
+    this.service = this.withConfiguredName(new this.hap.Service.Lightbulb(name, 'volume'), name);
     this.service.getCharacteristic(this.characteristic.On).onGet(this.getOn.bind(this)).onSet(this.setOn.bind(this));
     this.service.getCharacteristic(this.characteristic.Brightness).onGet(this.getVolume.bind(this)).onSet(this.setVolume.bind(this));
   }
