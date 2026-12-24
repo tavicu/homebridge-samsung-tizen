@@ -122,6 +122,7 @@
       "name": { "type": "string" },
       "clientId": { "type": "string" },
       "clientSecret": { "type": "string" },
+      "apiKey": { "type": "string" },
       "inputs": {
         "type": "array",
         "items": { "$ref": "#/definitions/input" }

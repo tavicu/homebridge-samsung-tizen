@@ -36,7 +36,7 @@ Several behaviors described below look like bugs when the code is read on its ow
 | Device info, app state, app launch                         | REST `http://ip:8001/api/v2/`                                        | `getInfo` sets `frameSupport`, `tokenSupport`, `powerStateSupport`, model, firmware.            |
 | Art Mode, Frame power events                               | `protocols/frame.ts`, `wss://ip:8002/.../com.samsung.art-app`        | Only when `FrameTVSupport` is true. See the Frame section.                                      |
 | Volume and mute                                            | `protocols/upnp.ts`, `http://ip:9197` RenderingControl               | SOAP to set and read, plus an event subscription so changes on the TV are pushed.               |
-| Input source, picture/sound mode, channel, Frame power off | `protocols/smartthings.ts`                                           | Cloud API, OAuth set up in the settings UI, `deviceId` per TV. Optional.                        |
+| Input source, picture/sound mode, channel, Frame power off | `protocols/smartthings.ts`                                           | Cloud API, OAuth set up in the settings UI or a token in `apiKey`, `deviceId` per TV. Optional. |
 | Power on from fully off                                    | `lib/wol.ts`                                                         | Wake-on-LAN broadcast on every interface plus unicast to the TV IP.                             |
 | Online/offline                                             | `lib/ssdp.ts`, `protocols/ssdp.ts`, ping on port 8001                | See Power detection.                                                                            |
 
@@ -44,7 +44,8 @@ Several behaviors described below look like bugs when the code is read on its ow
 
 - Platform-level `keys`, `inputs`, `switches` and `wol` are shared by every TV and merged with the TV's own (`deepmerge`: arrays are concatenated, the TV's values win for keys).
 - Options per TV: `Device.Disable`, `Volume.Slider.Enable`, `Switch.DeviceName.Disable`, `Frame.Enable`, `Frame.RealPowerMode`, `Frame.ArtSwitch.Disable`, `Frame.PowerSwitch.Disable`.
-- Version 5 configs are brought to the version 6 shape in memory by `lib/migrate.ts`. `config.json` is never written: the log tells the user what to change. Old picture mode names are mapped in `lib/switch.ts`. Existing configs must keep working.
+- `apiKey` (platform only) is a SmartThings personal access token. Samsung keeps the ones created before December 30, 2024 working until a date it has not announced, newer ones last 24 hours. A saved OAuth authorization wins over it, as long as the config has `clientId` and `clientSecret`. The plugin (`SmartThingsManager.start`) and the settings UI (`stGetToken` in `server.js`) must choose the same way.
+- Version 5 configs are brought to the version 6 shape in memory by `lib/migrate.ts`. `config.json` is never written: the log tells the user what to change. Old picture mode names are mapped in `lib/switch.ts`. `api_key` is only read from the platform: one left on a TV is ignored without a warning. Existing configs must keep working.
 
 ## State and events
 
@@ -52,6 +53,7 @@ Several behaviors described below look like bugs when the code is read on its ow
 - Protocols do not touch HomeKit. They emit events on the `Device` (`ssdp:update`, `upnp:update`, `frame:artmode`, `frame:power`, `apps:update`, `paired`), and `Device` / `PowerMonitor` turn them into state.
 - `paired` fires once the plugin has a token: at startup when one is stored, otherwise after the user allows the pairing prompt on the TV. Pairing is tried while the TV is on and retried every time it turns on. The poller and the Frame socket start after `paired`, and the Frame switches are created then if the TV was not known as a Frame yet.
 - `Cache` (`lib/cache.ts`) dedupes and caches TV reads for a short time (device info 2.5 s, app state 3 s) and is flushed on every power change. SmartThings status is read at most once a minute, a failed read included, and again after every power change: each read is a `refresh` command (without it the status is stale) plus the status, two calls against the paid plan's monthly limit. What the plugin sets through SmartThings counts as a read (a read right after the command could still get the old value), so the next one comes a minute later, and a read that was running when a command was sent is discarded.
+- A personal access token cannot be refreshed, so a 401 turns SmartThings off until Homebridge restarts, with one error in the log.
 - SmartThings answers 402 Payment Required when the account has no paid API plan or the plan's monthly call limit (100,000 per account, shared by every app on it) is used up, while the token still refreshes. The body is the gateway's generic HTML page, so the two cannot be told apart. A 402 pauses SmartThings for 1 hour for every TV (`isAvailable` false, one warning per pause), so reads stop and actions fall back to the local way where there is one.
 
 ## HomeKit gets an answer within 2.5 s

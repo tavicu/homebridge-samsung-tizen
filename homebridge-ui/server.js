@@ -95,8 +95,14 @@ class PluginUiServer extends HomebridgePluginUiServer {
   }
 
   async stGetToken() {
+    const { apiKey, clientId, clientSecret } = await this.#readPluginConfig();
     const storedData = await this.#readStoredData();
     const stData = storedData?.smartthings;
+
+    // Same order as the plugin: a saved authorization wins, but only while the config has the app it belongs to.
+    if (apiKey && !(clientId && clientSecret && stData?.accessToken)) {
+      return { accessToken: apiKey, isApiKey: true };
+    }
 
     return Object.keys(stData || {}).length ? stData : null;
   }
@@ -258,6 +264,18 @@ class PluginUiServer extends HomebridgePluginUiServer {
     }
 
     return 'https://tavicu.github.io/homebridge-samsung-tizen/token.html';
+  }
+
+  async #readPluginConfig() {
+    try {
+      const { platforms } = JSON.parse(await fs.readFile(this.homebridgeConfigPath, 'utf-8'));
+      const config = platforms.find(({ platform }) => platform === 'SamsungTizen');
+
+      // The plugin still accepts the v5 name.
+      return { ...config, apiKey: config.apiKey || config.api_key };
+    } catch {
+      return {};
+    }
   }
 
   async #readStoredData(filePath = this.#storagePath) {

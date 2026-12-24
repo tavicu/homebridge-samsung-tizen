@@ -7,7 +7,7 @@ import DocsLink from './DocsLink.vue';
 
 const { navigateTo } = useRouter();
 
-const { isLoading, status, getToken } = useSmartThings();
+const { isLoading, isApiKey, status, getToken } = useSmartThings();
 
 const statusBadge = {
   connected: { label: 'Connected', class: 'bg-success' },
@@ -33,6 +33,13 @@ onMounted(() => {
       <div v-if="isLoading" class="text-center">
         <div class="spinner-border" role="status"></div>
       </div>
+
+      <template v-else-if="isApiKey">
+        <p class="mb-0">
+          The plugin uses the personal access token from your config. Samsung will retire these tokens, but has not announced a date yet.
+          <DocsLink path="smartthingsApiKey" class="text-white text-decoration-underline">Learn more</DocsLink>
+        </p>
+      </template>
 
       <template v-else-if="status === 'connected'">
         <p class="mb-2">Your account is authorized and active. Devices are synchronized via the SmartThings API.</p>

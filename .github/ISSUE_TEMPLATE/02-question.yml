@@ -9,7 +9,7 @@ body:
       value: |
         Setup and pairing questions are often already answered in the [documentation](https://tavicu.github.io/homebridge-samsung-tizen/) and on the [common issues](https://tavicu.github.io/homebridge-samsung-tizen/troubleshooting/common-issues.html) page.
 
-        **Do not paste** SmartThings `clientId`, `clientSecret`, `deviceId`, or the old `api_key` / `device_id` values. Redact them from config first.
+        **Do not paste** SmartThings `clientId`, `clientSecret`, `apiKey`, `deviceId`, or the old `api_key` / `device_id` values. Redact them from config first.
 
   - type: input
     id: plugin-version

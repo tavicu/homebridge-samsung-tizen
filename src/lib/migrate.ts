@@ -43,16 +43,28 @@ const migrateSwitches = (switches: unknown, changes: string[]): void => {
   });
 };
 
+const migrateApiKey = (config: LegacyConfig, changes: string[]): void => {
+  if (!('api_key' in config)) {
+    return;
+  }
+
+  if (config.apiKey) {
+    changes.push('remove "api_key", because "apiKey" is used instead');
+  } else {
+    config.apiKey = config.api_key;
+    changes.push('rename "api_key" to "apiKey"');
+  }
+
+  delete config.api_key;
+};
+
 /**
  * Returns true when the scope had anything from v5, so the upgrade guide is linked once at the end.
  */
-const migrateScope = (scope: LegacyConfig, log: Logging, prefix: string): boolean => {
+const migrateScope = (scope: LegacyConfig, log: Logging, prefix: string, changes: string[] = []): boolean => {
   const removable = IGNORED_KEYS.filter((key) => key in scope);
-  const changes: string[] = [];
-  const apiKey = 'api_key' in scope;
 
   removable.forEach((key) => delete scope[key]);
-  delete scope.api_key;
 
   if ('device_id' in scope) {
     if (!scope.deviceId) {
@@ -68,10 +80,6 @@ const migrateScope = (scope: LegacyConfig, log: Logging, prefix: string): boolea
   migrateInputs(scope.inputs, changes);
   migrateSwitches(scope.switches, changes);
 
-  if (apiKey) {
-    log.warn(`${prefix}SmartThings no longer works with "api_key". Remove it from your config and connect SmartThings again from the plugin settings.`);
-  }
-
   if (changes.length) {
     log.warn(`${prefix}Your config uses v5 values. They work for now, but will stop working in a future version. Please update your config: ${changes.join('; ')}.`);
   }
@@ -80,12 +88,16 @@ const migrateScope = (scope: LegacyConfig, log: Logging, prefix: string): boolea
     log.warn(`${prefix}These v5 settings are no longer used and can be removed from your config: ${removable.join(', ')}.`);
   }
 
-  return apiKey || changes.length > 0 || removable.length > 0;
+  return changes.length > 0 || removable.length > 0;
 };
 
 export function migrateConfig(config: LegacyConfig, log: Logging): void {
   const devices: Array<LegacyConfig> = Array.isArray(config.devices) ? config.devices : [];
-  const results = [migrateScope(config, log, ''), ...devices.map((device) => migrateScope(device, log, `[${device.name}] `))];
+  const changes: string[] = [];
+
+  migrateApiKey(config, changes);
+
+  const results = [migrateScope(config, log, '', changes), ...devices.map((device) => migrateScope(device, log, `[${device.name}] `))];
 
   if (results.includes(true)) {
     log.warn(`How to upgrade your config from v5: ${UPGRADE_GUIDE}`);

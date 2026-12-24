@@ -15,4 +15,5 @@ export type PlatformConfig = {
   upnp?: UPnPConfig;
   clientId?: string;
   clientSecret?: string;
+  apiKey?: string;
 };

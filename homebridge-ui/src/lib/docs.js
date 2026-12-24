@@ -19,6 +19,7 @@ const DOCS = {
   smartthingsAuthorization: 'smartthings/#_2-authorization',
   smartthingsAuthFailed: 'smartthings/#the-wizard-says-authorization-failed',
   smartthingsStatus: 'smartthings/#connection-status',
+  smartthingsApiKey: 'smartthings/#personal-access-token',
   smartthingsPickTv: 'smartthings/#pick-the-tv',
   smartthingsFeatures: 'smartthings/features.html',
   tvNotSupported: 'troubleshooting/common-issues.html#tv-is-not-supported',

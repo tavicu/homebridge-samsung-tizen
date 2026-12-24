@@ -9,7 +9,7 @@ body:
       value: |
         Thanks for reporting a problem. Please check the [common issues](https://tavicu.github.io/homebridge-samsung-tizen/troubleshooting/common-issues.html) page first.
 
-        **Do not paste** SmartThings `clientId`, `clientSecret`, `deviceId`, or the old `api_key` / `device_id` values. Redact them from config first.
+        **Do not paste** SmartThings `clientId`, `clientSecret`, `apiKey`, `deviceId`, or the old `api_key` / `device_id` values. Redact them from config first.
 
   - type: checkboxes
     id: checks
@@ -72,7 +72,7 @@ body:
     id: config
     attributes:
       label: Relevant configuration
-      description: Optional. Paste only the plugin / device snippet. Remove `clientId`, `clientSecret`, `deviceId`, `api_key`, and `device_id`.
+      description: Optional. Paste only the plugin / device snippet. Remove `clientId`, `clientSecret`, `apiKey`, `deviceId`, `api_key`, and `device_id`.
       render: json
     validations:
       required: false

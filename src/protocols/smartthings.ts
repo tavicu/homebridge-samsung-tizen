@@ -47,6 +47,8 @@ export class SmartThingsManager {
   private storage!: SmartThingsStorage;
   private clientId: string | undefined;
   private clientSecret: string | undefined;
+  // Personal access token, used when there is no OAuth authorization. It cannot be refreshed.
+  private apiKey: string | undefined;
 
   private available = false;
   private pausedUntil = 0;
@@ -58,6 +60,7 @@ export class SmartThingsManager {
   constructor(private platform: SamsungPlatform) {
     this.clientId = platform.config.clientId;
     this.clientSecret = platform.config.clientSecret;
+    this.apiKey = platform.config.apiKey?.trim();
   }
 
   public get isAvailable(): boolean {
@@ -67,7 +70,7 @@ export class SmartThingsManager {
     }
 
     // A new authorization from the configuration interface comes with a valid token
-    if (!this.available && this.storage) {
+    if (!this.available && !this.apiKey && this.storage) {
       void this.storage.reload().then(() => this.hasValidToken() && this.authenticate());
     }
 
@@ -75,18 +78,21 @@ export class SmartThingsManager {
   }
 
   public async start(): Promise<void> {
-    if (!this.clientId || !this.clientSecret) {
-      return;
+    if (this.clientId && this.clientSecret) {
+      this.storage = this.platform.storage.get(STORAGE_KEY);
     }
 
-    this.storage = this.platform.storage.get(STORAGE_KEY);
-    if (!this.storage?.accessToken) {
+    if (this.storage?.accessToken) {
+      this.apiKey = undefined;
+
+      if (await this.authenticate()) {
+        this.platform.log.info('[SmartThings] Successfully initialized and authenticated.');
+      }
+    } else if (this.apiKey) {
+      this.available = true;
+      this.platform.log.info('[SmartThings] Using the personal access token (apiKey) from your config.');
+    } else if (this.storage) {
       this.platform.log.info('[SmartThings] No access token found. Follow the authorization flow...');
-      return;
-    }
-
-    if (await this.authenticate()) {
-      this.platform.log.info('[SmartThings] Successfully initialized and authenticated.');
     }
   }
 
@@ -104,6 +110,10 @@ export class SmartThingsManager {
   }
 
   private async ensureValidToken(): Promise<void> {
+    if (this.apiKey) {
+      return;
+    }
+
     if (this.hasValidToken()) {
       this.available = true;
       return;
@@ -202,6 +212,19 @@ export class SmartThingsManager {
     this.platform.log.debug('[SmartThings] Access token refreshed successfully');
   }
 
+  private rejectApiKey(): void {
+    // Requests that were already on their way get a 401 too.
+    if (!this.available) {
+      return;
+    }
+
+    this.available = false;
+    this.platform.log.error(
+      '[SmartThings] The personal access token (apiKey) was rejected. It expired or was revoked: tokens created since December 30, 2024 only last 24 hours. ' +
+        'Set a working token and restart Homebridge, or connect SmartThings from the plugin settings.',
+    );
+  }
+
   // 402 Payment Required applies to the whole account, so every request for every TV would get it until a plan is active or its monthly quota resets.
   private pauseForPayment(): void {
     // Requests that were already on their way get a 402 too.
@@ -228,7 +251,7 @@ export class SmartThingsManager {
     const method = commands ? 'POST' : config.method || 'GET';
     const data = commands ? { commands: Array.isArray(commands) ? commands : [commands] } : undefined;
 
-    const headers = { Authorization: `Bearer ${this.storage.accessToken}`, 'Content-Type': 'application/json' };
+    const headers = { Authorization: `Bearer ${this.apiKey || this.storage.accessToken}`, 'Content-Type': 'application/json' };
 
     try {
       const response = await request<any>(endpoint, {
@@ -244,8 +267,10 @@ export class SmartThingsManager {
 
       return response as T;
     } catch (error: any) {
-      // The access token was revoked or expired early: refresh it once and repeat the request.
-      if (error.status === 401 && !isRetry) {
+      if (error.status === 401 && this.apiKey) {
+        this.rejectApiKey();
+      } else if (error.status === 401 && !isRetry) {
+        // The access token was revoked or expired early: refresh it once and repeat the request.
         await this.refreshToken();
         return this.send<T>(config, true);
       }

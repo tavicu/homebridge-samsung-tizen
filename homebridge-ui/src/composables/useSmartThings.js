@@ -71,9 +71,16 @@ export function useSmartThings() {
     return Array.isArray(deviceStatus?.supportedSoundModesMap) ? deviceStatus.supportedSoundModesMap : [];
   }
 
+  const isApiKey = computed(() => Boolean(smartthings.value?.isApiKey));
+
   const status = computed(() => {
     if (!smartthings.value) {
       return 'disconnected';
+    }
+
+    // It has no expiration date to check: if SmartThings rejects it, the plugin writes that in the log.
+    if (isApiKey.value) {
+      return 'connected';
     }
 
     if (!smartthings.value.expiresAt || smartthings.value.expiresAt <= Date.now()) {
@@ -84,8 +91,8 @@ export function useSmartThings() {
   });
 
   return {
-    smartthings,
     isLoading,
+    isApiKey,
     status,
     getAuthUrl,
     getAuthToken,
